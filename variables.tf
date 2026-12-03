@@ -48,6 +48,30 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replication_policies : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replication_policies : (
+        v.recovery_point_retention_in_minutes >= 0 && v.recovery_point_retention_in_minutes <= 525600
+      )
+    ])
+    error_message = "must be between 0 and 525600"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replication_policies : (
+        v.application_consistent_snapshot_frequency_in_minutes >= 0 && v.application_consistent_snapshot_frequency_in_minutes <= 525600
+      )
+    ])
+    error_message = "must be between 0 and 525600"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
